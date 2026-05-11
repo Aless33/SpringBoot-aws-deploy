@@ -1,0 +1,36 @@
+services:
+  spring-app:
+    build: .
+    container_name: spring-api
+    restart: unless-stopped
+    ports:
+      - "8002:8080"
+    environment:
+      - DB_HOST=spring-db
+      - DB_NAME=spring_db
+      - DB_USER=user_spring
+      - DB_PASSWORD=pass_spring
+    networks:
+      - proxy_network
+    depends_on:
+      - spring-db
+
+  spring-db:
+    image: postgres:15
+    container_name: spring-db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=spring_db
+      - POSTGRES_USER=user_spring
+      - POSTGRES_PASSWORD=pass_spring
+    volumes:
+      - spring_pgdata:/var/lib/postgresql/data
+    networks:
+      - proxy_network
+
+networks:
+  proxy_network:
+    external: true
+
+volumes:
+  spring_pgdata:
